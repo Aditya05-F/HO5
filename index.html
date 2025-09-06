@@ -1,0 +1,571 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ARC Mentor - AI Career Path Generator</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/lucide/0.263.1/umd/lucide.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            color: #333;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        .hero {
+            text-align: center;
+            margin-bottom: 40px;
+            color: white;
+        }
+
+        .hero h1 {
+            font-size: 3rem;
+            font-weight: 700;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+
+        .hero p {
+            font-size: 1.2rem;
+            opacity: 0.9;
+        }
+
+        .main-card {
+            background: white;
+            border-radius: 20px;
+            padding: 40px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.1);
+            backdrop-filter: blur(10px);
+            margin-bottom: 30px;
+        }
+
+        .upload-section {
+            text-align: center;
+            margin-bottom: 40px;
+        }
+
+        .file-upload-area {
+            border: 3px dashed #667eea;
+            border-radius: 15px;
+            padding: 50px 20px;
+            background: linear-gradient(135deg, #f8f9ff 0%, #e8f0ff 100%);
+            transition: all 0.3s ease;
+            cursor: pointer;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .file-upload-area:hover {
+            border-color: #5a67d8;
+            transform: translateY(-2px);
+            box-shadow: 0 10px 30px rgba(102, 126, 234, 0.2);
+        }
+
+        .file-upload-area.dragover {
+            border-color: #48bb78;
+            background: linear-gradient(135deg, #f0fff4 0%, #c6f6d5 100%);
+        }
+
+        .upload-icon {
+            width: 60px;
+            height: 60px;
+            margin: 0 auto 20px;
+            color: #667eea;
+        }
+
+        .upload-text {
+            font-size: 1.2rem;
+            color: #4a5568;
+            margin-bottom: 10px;
+        }
+
+        .upload-subtext {
+            color: #718096;
+            font-size: 0.9rem;
+        }
+
+        #resumeFile {
+            display: none;
+        }
+
+        .btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 12px 30px;
+            border: none;
+            border-radius: 25px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 30px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .loading {
+            display: none;
+            text-align: center;
+            margin: 20px 0;
+        }
+
+        .loading.show {
+            display: block;
+        }
+
+        .spinner {
+            width: 40px;
+            height: 40px;
+            margin: 0 auto 10px;
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid #667eea;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .results {
+            display: none;
+            animation: slideUp 0.5s ease;
+        }
+
+        .results.show {
+            display: block;
+        }
+
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .skills-section {
+            background: linear-gradient(135deg, #e8f5e8 0%, #f0fff0 100%);
+            padding: 25px;
+            border-radius: 15px;
+            margin-bottom: 30px;
+        }
+
+        .skills-title {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 1.3rem;
+            font-weight: 600;
+            color: #2d3748;
+            margin-bottom: 15px;
+        }
+
+        .skills-list {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .skill-tag {
+            background: #48bb78;
+            color: white;
+            padding: 6px 15px;
+            border-radius: 20px;
+            font-size: 0.9rem;
+            font-weight: 500;
+        }
+
+        .careers-section {
+            background: linear-gradient(135deg, #fff5e6 0%, #ffe8cc 100%);
+            padding: 25px;
+            border-radius: 15px;
+        }
+
+        .careers-title {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 1.3rem;
+            font-weight: 600;
+            color: #2d3748;
+            margin-bottom: 20px;
+        }
+
+        .career-card {
+            background: white;
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 15px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+            transition: transform 0.3s ease;
+        }
+
+        .career-card:hover {
+            transform: translateY(-2px);
+        }
+
+        .career-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 15px;
+        }
+
+        .career-name {
+            font-size: 1.2rem;
+            font-weight: 600;
+            color: #2d3748;
+        }
+
+        .career-score {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 4px 12px;
+            border-radius: 12px;
+            font-size: 0.8rem;
+            font-weight: 600;
+        }
+
+        .career-actions {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .action-btn {
+            background: linear-gradient(135deg, #48bb78 0%, #38a169 100%);
+            color: white;
+            padding: 8px 16px;
+            border: none;
+            border-radius: 15px;
+            font-size: 0.9rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .action-btn:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 5px 15px rgba(72, 187, 120, 0.4);
+        }
+
+        .action-btn.trends {
+            background: linear-gradient(135deg, #ed8936 0%, #dd6b20 100%);
+        }
+
+        .action-btn.trends:hover {
+            box-shadow: 0 5px 15px rgba(237, 137, 54, 0.4);
+        }
+
+        .no-results {
+            text-align: center;
+            padding: 40px;
+            color: #718096;
+        }
+
+        .no-results i {
+            width: 60px;
+            height: 60px;
+            margin-bottom: 20px;
+            opacity: 0.5;
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                padding: 10px;
+            }
+
+            .hero h1 {
+                font-size: 2rem;
+            }
+
+            .main-card {
+                padding: 20px;
+            }
+
+            .career-header {
+                flex-direction: column;
+                gap: 10px;
+            }
+
+            .career-actions {
+                justify-content: center;
+            }
+        }
+
+        .fade-in {
+            animation: fadeIn 0.8s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="hero fade-in">
+            <h1>🚀 ARC Mentor</h1>
+            <p>AI-Powered Career Path Generator</p>
+        </div>
+
+        <div class="main-card fade-in">
+            <div class="upload-section">
+                <div class="file-upload-area" id="uploadArea">
+                    <i data-lucide="upload-cloud" class="upload-icon"></i>
+                    <div class="upload-text">Drop your resume here or click to browse</div>
+                    <div class="upload-subtext">Supports .txt files</div>
+                    <input type="file" id="resumeFile" accept=".txt" />
+                </div>
+                <br>
+                <button class="btn" id="analyzeBtn" disabled>
+                    <i data-lucide="brain-circuit"></i>
+                    Analyze Resume
+                </button>
+            </div>
+
+            <div class="loading" id="loading">
+                <div class="spinner"></div>
+                <p>Analyzing your resume with AI...</p>
+            </div>
+
+            <div class="results" id="results">
+                <div class="skills-section" id="skillsSection" style="display: none;">
+                    <div class="skills-title">
+                        <i data-lucide="star" style="color: #48bb78;"></i>
+                        Skills Found
+                    </div>
+                    <div class="skills-list" id="skillsList"></div>
+                </div>
+
+                <div class="careers-section" id="careersSection" style="display: none;">
+                    <div class="careers-title">
+                        <i data-lucide="target" style="color: #ed8936;"></i>
+                        Recommended Career Paths
+                    </div>
+                    <div id="careersList"></div>
+                </div>
+
+                <div class="no-results" id="noResults" style="display: none;">
+                    <i data-lucide="search-x"></i>
+                    <h3>No matches found</h3>
+                    <p>Try uploading a resume with more technical skills or update your resume with relevant keywords.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Initialize Lucide icons
+        lucide.createIcons();
+
+        const uploadArea = document.getElementById('uploadArea');
+        const resumeFile = document.getElementById('resumeFile');
+        const analyzeBtn = document.getElementById('analyzeBtn');
+        const loading = document.getElementById('loading');
+        const results = document.getElementById('results');
+        const skillsSection = document.getElementById('skillsSection');
+        const skillsList = document.getElementById('skillsList');
+        const careersSection = document.getElementById('careersSection');
+        const careersList = document.getElementById('careersList');
+        const noResults = document.getElementById('noResults');
+
+        // Drag and drop functionality
+        uploadArea.addEventListener('click', () => resumeFile.click());
+
+        uploadArea.addEventListener('dragover', (e) => {
+            e.preventDefault();
+            uploadArea.classList.add('dragover');
+        });
+
+        uploadArea.addEventListener('dragleave', () => {
+            uploadArea.classList.remove('dragover');
+        });
+
+        uploadArea.addEventListener('drop', (e) => {
+            e.preventDefault();
+            uploadArea.classList.remove('dragover');
+            const files = e.dataTransfer.files;
+            if (files.length > 0) {
+                resumeFile.files = files;
+                handleFileSelection();
+            }
+        });
+
+        resumeFile.addEventListener('change', handleFileSelection);
+
+        function handleFileSelection() {
+            const file = resumeFile.files[0];
+            if (file) {
+                if (!file.name.toLowerCase().endsWith('.txt')) {
+                    alert('Please select a .txt file');
+                    return;
+                }
+                
+                uploadArea.innerHTML = `
+                    <i data-lucide="file-text" class="upload-icon"></i>
+                    <div class="upload-text">✅ ${file.name}</div>
+                    <div class="upload-subtext">Click to change file</div>
+                `;
+                lucide.createIcons();
+                analyzeBtn.disabled = false;
+            }
+        }
+
+        analyzeBtn.addEventListener('click', analyzeResume);
+
+        async function analyzeResume() {
+            if (!resumeFile.files[0]) {
+                alert('Please select a resume file first');
+                return;
+            }
+
+            // Show loading
+            loading.classList.add('show');
+            results.classList.remove('show');
+            analyzeBtn.disabled = true;
+
+            const formData = new FormData();
+            formData.append('file', resumeFile.files[0]);
+
+            try {
+                const response = await fetch('/upload_resume', {
+                    method: 'POST',
+                    body: formData
+                });
+
+                if (!response.ok) {
+                    throw new Error('Network response was not ok');
+                }
+
+                const data = await response.json();
+                displayResults(data);
+            } catch (error) {
+                console.error('Error:', error);
+                alert('Error analyzing resume. Please try again.');
+            } finally {
+                loading.classList.remove('show');
+                analyzeBtn.disabled = false;
+            }
+        }
+
+        function displayResults(data) {
+            // Hide all sections initially
+            skillsSection.style.display = 'none';
+            careersSection.style.display = 'none';
+            noResults.style.display = 'none';
+
+            // Display skills
+            if (data.skills_extracted && data.skills_extracted.length > 0) {
+                skillsSection.style.display = 'block';
+                skillsList.innerHTML = '';
+                data.skills_extracted.forEach(skill => {
+                    const skillTag = document.createElement('span');
+                    skillTag.className = 'skill-tag';
+                    skillTag.textContent = skill.charAt(0).toUpperCase() + skill.slice(1);
+                    skillsList.appendChild(skillTag);
+                });
+            }
+
+            // Display career recommendations
+            if (data.recommended_careers && data.recommended_careers.length > 0) {
+                careersSection.style.display = 'block';
+                careersList.innerHTML = '';
+                
+                // Sort careers by score (descending)
+                const sortedCareers = data.recommended_careers.sort((a, b) => b.score - a.score);
+                
+                sortedCareers.forEach(career => {
+                    const careerCard = document.createElement('div');
+                    careerCard.className = 'career-card';
+                    
+                    careerCard.innerHTML = `
+                        <div class="career-header">
+                            <div class="career-name">${career.career}</div>
+                            <div class="career-score">Match: ${career.score}/3</div>
+                        </div>
+                        <div class="career-actions">
+                            <a href="/roadmap/${encodeURIComponent(career.career)}" target="_blank" class="action-btn">
+                                <i data-lucide="map" style="width: 16px; height: 16px;"></i>
+                                View Roadmap
+                            </a>
+                            <a href="/trends/${encodeURIComponent(career.career)}" target="_blank" class="action-btn trends">
+                                <i data-lucide="trending-up" style="width: 16px; height: 16px;"></i>
+                                Current Trends
+                            </a>
+                        </div>
+                    `;
+                    
+                    careersList.appendChild(careerCard);
+                });
+                
+                // Re-initialize icons for dynamically added content
+                lucide.createIcons();
+            }
+
+            // Show no results if no skills or careers found
+            if ((!data.skills_extracted || data.skills_extracted.length === 0) && 
+                (!data.recommended_careers || data.recommended_careers.length === 0)) {
+                noResults.style.display = 'block';
+            }
+
+            results.classList.add('show');
+        }
+
+        // Add some interactive animations
+        document.addEventListener('DOMContentLoaded', () => {
+            // Animate elements on scroll
+            const observerOptions = {
+                threshold: 0.1,
+                rootMargin: '0px 0px -50px 0px'
+            };
+
+            const observer = new IntersectionObserver((entries) => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) {
+                        entry.target.style.animation = 'fadeIn 0.8s ease forwards';
+                    }
+                });
+            }, observerOptions);
+
+            document.querySelectorAll('.career-card').forEach(card => {
+                observer.observe(card);
+            });
+        });
+    </script>
+</body>
+</html>

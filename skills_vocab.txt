@@ -1,0 +1,22 @@
+python
+java
+c
+c#
+javascript
+html
+css
+react
+node
+express
+mongodb
+sql
+pandas
+tensorflow
+scikit-learn
+power bi
+tableau
+unity
+blender
+three.js
+a-frame
+ar.js
